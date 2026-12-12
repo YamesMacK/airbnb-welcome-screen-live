@@ -515,7 +515,8 @@
   var ownerHint=new URLSearchParams(location.search).get('owner');
   var obsoleteLink=obsoleteStayLink(location.search,location.hash);
   function transactionMessage(result){
-    var messages={committed:'Stay saved on this device.',conflict:'The device changed since this form opened. Reload and review the current details.',expired:'This attempt expired before it was applied. Review the current details.', 'not-applied':'Known not applied. Retry the same attempt.', 'storage-error':'Storage error. The change was not saved. Retry.',unconfirmed:'Persistence is unconfirmed. Retry this exact attempt.', 'read-only':'Device editing is unavailable until owner verification.',invalid:'This request is invalid and was not applied.'};
+    if(result&&result.outcome==='committed')return '';
+    var messages={conflict:'The device changed since this form opened. Reload and review the current details.',expired:'This attempt expired before it was applied. Review the current details.', 'not-applied':'Known not applied. Retry the same attempt.', 'storage-error':'Storage error. The change was not saved. Retry.',unconfirmed:'Persistence is unconfirmed. Retry this exact attempt.', 'read-only':'Device editing is unavailable until owner verification.',invalid:'This request is invalid and was not applied.'};
     return messages[result&&result.outcome]||'Waiting for the device to confirm the change.';
   }
   function paintReconciledGuest(result){
@@ -1474,7 +1475,7 @@
     if(!setupCommand)setupCommand={protocol:2,operationId:crypto.randomUUID(),deviceEpoch:setupBaseline.deviceEpoch,expectedRevision:setupBaseline.revision,expiresAt:Date.now()+120000,kind:kind,payload:payload};
     showSetupAlert('Pending: waiting for durable device storage.',false);
     var result=await SSHDeviceState.commitDeviceChange(setupCommand,deviceIO);
-    showSetupAlert(transactionMessage(result));
+    if(result.outcome!=='committed')showSetupAlert(transactionMessage(result));
     document.getElementById('setupRetry').hidden=!['storage-error','unconfirmed','not-applied'].includes(result.outcome);
     if(result.outcome==='committed'){
       setupCommand=null;
