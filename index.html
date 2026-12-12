@@ -535,7 +535,7 @@
       if(['storage-error','unconfirmed','invalid','read-only','not-applied'].includes(mailbox.outcome))return false;
       var result=await reconcileDeviceStay(deviceIO);
       setSystemStatus('publication',mailbox.publicationStatus==='error'||result.revision&&result.persistenceStatus==='committed'&&result.publicationStatus.state==='error'?'The device status could not be confirmed remotely. Retrying automatically.':'');
-      setSystemStatus('wake',result.wakeStatus&&result.wakeStatus.state==='deferred'?'TV auto-on is deferred. The welcome page must run within six days of arrival to set the schedule.':result.wakeStatus&&result.wakeStatus.state==='error'?'TV auto-on could not be verified. Please contact the host.':'');
+      setSystemStatus('wake',result.wakeStatus&&result.wakeStatus.state==='error'?'TV auto-on could not be verified. Please contact the host.':'');
       return paintReconciledGuest(result);
     })().catch(function(){setSystemStatus('storage','Device details are unavailable. Please contact the host.');return false;}).finally(function(){deviceCycle=null;});
     return deviceCycle;
